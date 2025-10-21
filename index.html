@@ -1,1 +1,744 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>專案總覽系統</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+    :root { --sidebar:#0f172a; --sidebar-hover:#1f2937; --ink:#111827; --muted:#6b7280; --ring:#4f46e5;}
+    body { font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, 'Noto Sans TC', Arial, 'PingFang TC', 'Microsoft JhengHei', sans-serif; background:#f4f7f9; }
+    .nav-active { background:#1f2937 !important; }
+    .badge { padding:.125rem .5rem; font-size:.75rem; border-radius:999px; font-weight:700; }
+    .status-completed { background:#d1fae5; color:#065f46; }
+    .scroll-thin::-webkit-scrollbar{width:8px;height:8px}
+    .scroll-thin::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:8px}
+    .scroll-thin::-webkit-scrollbar-track{background:#f1f5f9}
+  </style>
+</head>
+
+<body class="flex h-screen overflow-hidden">
+
+  <!-- 側邊導覽列 -->
+  <nav class="w-64 bg-slate-900 text-white flex flex-col">
+    <div class="p-6 text-xl font-extrabold tracking-wide border-b border-slate-800">專案總覽系統</div>
+    <ul id="sidebar-nav" class="flex-1 p-4 space-y-2">
+      <li data-view="dashboard" class="nav-item cursor-pointer p-3 rounded-lg hover:bg-slate-700 nav-active">
+        <div class="flex items-center space-x-3">
+          <span class="w-5 h-5">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 12h18M3 6h18M3 18h18"/></svg>
+          </span><span>儀表板 (Dashboard)</span>
+        </div>
+      </li>
+      <li data-view="projects" class="nav-item cursor-pointer p-3 rounded-lg hover:bg-slate-700">
+        <div class="flex items-center space-x-3">
+          <span class="w-5 h-5">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/></svg>
+          </span><span>專案管理 (Projects)</span>
+        </div>
+      </li>
+      <li data-view="calendar" class="nav-item cursor-pointer p-3 rounded-lg hover:bg-slate-700">
+        <div class="flex items-center space-x-3">
+          <span class="w-5 h-5">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3M3 11h18M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          </span><span>行事曆 (Calendar)</span>
+        </div>
+      </li>
+      <li data-view="managers" class="nav-item cursor-pointer p-3 rounded-lg hover:bg-slate-700">
+        <div class="flex items-center space-x-3">
+          <span class="w-5 h-5">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M9 20h2v-2a3 3 0 00-5.356-1.857M9 14V5a2 2 0 012-2h2a2 2 0 012 2v9"/></svg>
+          </span><span>人員管理 (Managers)</span>
+        </div>
+      </li>
+      <li data-view="ai" class="nav-item cursor-pointer p-3 rounded-lg hover:bg-slate-700">
+        <div class="flex items-center space-x-3">
+          <span class="w-5 h-5">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-6-6h12"/></svg>
+          </span><span>AI 分析報告 (AI Report)</span>
+        </div>
+      </li>
+      <li data-view="exchange" class="nav-item cursor-pointer p-3 rounded-lg hover:bg-slate-700">
+        <div class="flex items-center space-x-3">
+          <span class="w-5 h-5">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/></svg>
+          </span><span>資訊交流 (Exchange)</span>
+        </div>
+      </li>
+    </ul>
+    <div class="p-4 text-xs text-slate-400 border-t border-slate-800">
+      <div class="text-center leading-tight">
+        <p>專案管理系統</p><p class="opacity-60">多用戶即時協作</p>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 主內容 -->
+  <main class="flex-1 overflow-y-auto p-8 scroll-thin">
+    <header class="mb-8 border-b pb-4">
+      <h1 id="page-title" class="text-3xl font-semibold text-slate-800">專案管理儀表板</h1>
+    </header>
+
+    <!-- 各頁容器 -->
+    <section id="dashboard-view" class="view"></section>
+    <section id="projects-view" class="view hidden"></section>
+    <section id="calendar-view" class="view hidden"></section>
+    <section id="managers-view" class="view hidden"></section>
+    <section id="ai-view" class="view hidden"></section>
+    <section id="exchange-view" class="view hidden"></section>
+  </main>
+
+  <!-- 共用 Modal -->
+  <div id="app-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center">
+    <div class="bg-white w-full max-w-sm rounded-xl shadow-2xl p-6">
+      <h3 id="modal-title" class="text-lg font-semibold mb-3">訊息</h3>
+      <p id="modal-message" class="text-slate-700 mb-5">操作成功！</p>
+      <div class="flex justify-end gap-3">
+        <button id="modal-cancel" class="px-4 py-2 rounded-lg bg-slate-200 text-slate-800 hover:bg-slate-300 hidden">取消</button>
+        <button id="modal-ok" class="px-4 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /***** ------- 設定區（請依需求修改） ------- *****/
+    const GAS_BASE = "https://script.google.com/macros/s/AKfycbxGAMdSKhnfUFQwsuhlgL_aTNCdzJ75YUoQaiQadoxSMO38muXyhkDg_kncLIPRCvMR/exec";
+    const GEMINI_API_KEY = ""; // ←← 放你的 Gemini API Key
+    const GEMINI_MODEL = "gemini-2.0-flash-exp";
+    /***** --------------------------------------- *****/
+
+    // 全域狀態
+    let STATE = {
+      projects: [],     // {id,title,host,managers[],budget_personnel, budget_operating, budget_equipment, progress(0-100), spent_personnel, spent_operating, spent_equipment}
+      managers: [],     // {id(or name), name}
+      events: [],       // {projectId,date,task,manager}
+      totals: {         // 由 GAS 計算彙整
+        totalProjects: 0,
+        totalBudget: 0,
+        totalSpent: 0,
+        avgProgress: 0,
+        personnel:{budget:0,spent:0}, operating:{budget:0,spent:0}, equipment:{budget:0,spent:0}
+      }
+    };
+
+    // 工具
+    const fmtMoney = n => new Intl.NumberFormat('zh-TW', { style:'currency', currency:'TWD', minimumFractionDigits:0 }).format(n||0);
+    const qs = (sel, el=document) => el.querySelector(sel);
+    const qsa = (sel, el=document) => Array.from(el.querySelectorAll(sel));
+    const show = el => el.classList.remove('hidden');
+    const hide = el => el.classList.add('hidden');
+
+    // Modal
+    const dialog = (title, msg, confirm=false) => new Promise(res=>{
+      qs('#modal-title').textContent = title;
+      qs('#modal-message').textContent = msg;
+      const ok = qs('#modal-ok');
+      const cancel = qs('#modal-cancel');
+      const box = qs('#app-modal');
+      cancel.classList.toggle('hidden', !confirm);
+      show(box);
+      cancel.onclick = ()=>{ hide(box); res(false); };
+      ok.onclick = ()=>{ hide(box); res(true); };
+    });
+
+    // 導航切換
+    qsa('.nav-item').forEach(li=>{
+      li.addEventListener('click', ()=>{
+        qsa('.nav-item').forEach(n=>n.classList.remove('nav-active'));
+        li.classList.add('nav-active');
+        const view = li.getAttribute('data-view');
+        switchView(view);
+      });
+    });
+
+    function switchView(view){
+      qsa('.view').forEach(v=>v.classList.add('hidden'));
+      const map = {
+        dashboard:'dashboard-view', projects:'projects-view', calendar:'calendar-view',
+        managers:'managers-view', ai:'ai-view', exchange:'exchange-view'
+      };
+      const id = map[view] || 'dashboard-view';
+      qs(`#${id}`).classList.remove('hidden');
+      const titleMap = {
+        dashboard:'專案管理儀表板', projects:'專案列表與新增', calendar:'專案行事曆與指派',
+        managers:'專案人員管理', ai:'AI 專案活動分析報告', exchange:'資訊交流 (留言板)'
+      };
+      qs('#page-title').textContent = titleMap[view] || '專案管理儀表板';
+
+      // 渲染對應頁
+      if (id==='dashboard-view') renderDashboard();
+      if (id==='projects-view') renderProjects();
+      if (id==='calendar-view') renderCalendar();
+      if (id==='managers-view') renderManagers();
+      if (id==='ai-view') renderAI();
+      if (id==='exchange-view') renderExchange();
+    }
+
+    /***********************
+     *  GAS API 包裝
+     ************************/
+    async function gasGet(action, params={}){
+      const url = new URL(GAS_BASE);
+      url.searchParams.set('action', action);
+      Object.entries(params).forEach(([k,v])=> url.searchParams.set(k, v));
+      const res = await fetch(url.toString(), { method:'GET', cache:'no-cache' });
+      return res.json();
+    }
+    async function gasPost(action, payload){
+      const url = new URL(GAS_BASE);
+      url.searchParams.set('action', action);
+      const res = await fetch(url.toString(), {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json' },
+        body: JSON.stringify(payload||{})
+      });
+      return res.json();
+    }
+
+    async function loadAll(){
+      // 讀取儀表板所需（包含 projects + totals）
+      try{
+        const dash = await gasGet('getDashboardData');
+        STATE.projects = dash.projects || [];
+        STATE.totals = dash.totals || STATE.totals;
+      }catch(e){ console.error('load dashboard data error', e); }
+
+      // 讀取管理人
+      try{
+        const m = await gasGet('getManagers');
+        STATE.managers = m.managers || [];
+      }catch(e){ console.error('load managers error', e); }
+
+      // 讀取行事曆事件
+      try{
+        const ev = await gasGet('getEvents');
+        STATE.events = ev.events || [];
+      }catch(e){ console.error('load events error', e); }
+    }
+
+    /***********************
+     *  儀表板
+     ************************/
+    function renderDashboard(){
+      const m = STATE.totals;
+      const cardSmall = (title,val,unit) => `
+        <div class="bg-white p-6 rounded-xl shadow border-l-4 border-indigo-500">
+          <p class="text-sm text-slate-500">${title}</p>
+          <p class="text-3xl font-extrabold text-slate-900 mt-1">${val}</p>
+          ${unit?`<p class="text-xs text-slate-400 mt-1">${unit}</p>`:''}
+        </div>`;
+      const cardExpense = (title, data) => {
+        const pct = data.budget>0 ? ((data.spent/data.budget)*100) : 0;
+        return `
+          <div class="bg-white p-6 rounded-xl shadow border-t-4 border-indigo-400">
+            <h4 class="text-lg font-semibold mb-3 text-slate-800">${title}</h4>
+            <div class="space-y-2">
+              <div class="flex justify-between text-sm"><span class="text-slate-600">總預算</span><span class="font-bold">${fmtMoney(data.budget)}</span></div>
+              <div class="flex justify-between text-sm"><span class="text-slate-600">已支出</span><span class="font-bold text-amber-600">${fmtMoney(data.spent)}</span></div>
+              <div class="flex justify-between text-sm"><span class="text-slate-600">餘額</span><span class="font-extrabold ${data.budget-data.spent>=0?'text-emerald-600':'text-rose-600'}">${fmtMoney(data.budget-data.spent)}</span></div>
+            </div>
+            <div class="mt-3">
+              <div class="h-2 bg-slate-200 rounded-full">
+                <div class="h-2 bg-indigo-500 rounded-full" style="width:${Math.min(pct,100).toFixed(1)}%"></div>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">支出比例：${pct.toFixed(1)}%</p>
+            </div>
+          </div>`;
+      };
+
+      const html = `
+        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          ${cardSmall('專案總數', m.totalProjects, '個')}
+          ${cardSmall('所有專案預算總計', fmtMoney(m.totalBudget), 'TWD')}
+          ${cardSmall('總已支出', fmtMoney(m.totalSpent), 'TWD')}
+          ${cardSmall('目前平均進度', `${(m.avgProgress||0).toFixed(1)}%`, '')}
+        </section>
+
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          ${cardExpense('人事費 (Personnel)', m.personnel)}
+          ${cardExpense('業務費 (Operating)', m.operating)}
+          ${cardExpense('設備費 (Equipment)', m.equipment)}
+        </section>
+
+        <section class="mt-8">
+          <h2 class="text-2xl font-semibold text-slate-800 mb-4">專案概況</h2>
+          <div class="bg-white rounded-xl shadow p-4 overflow-x-auto">
+            ${renderProjectSummaryTable()}
+          </div>
+        </section>
+      `;
+      qs('#dashboard-view').innerHTML = html;
+    }
+
+    function renderProjectSummaryTable(){
+      const header = `px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase`;
+      const cell = `px-4 py-2 text-sm whitespace-nowrap`;
+      if(STATE.projects.length===0){
+        return `<p class="text-slate-500 text-center py-8">目前沒有專案。請至「專案管理」頁新增。</p>`;
+      }
+      const rows = STATE.projects.map(p=>{
+        const totalBudget = (p.budget_personnel||0)+(p.budget_operating||0)+(p.budget_equipment||0);
+        const totalSpent = (p.spent_personnel||0)+(p.spent_operating||0)+(p.spent_equipment||0);
+        const balance = totalBudget-totalSpent;
+        const managers = Array.isArray(p.managers)?p.managers.join(', '):(p.manager||'—');
+        const status = (p.progress||0)>=100 ? `<span class="badge status-completed">已結案</span>`:`<span class="badge bg-blue-100 text-blue-800">執行中</span>`;
+        return `
+          <tr class="hover:bg-indigo-50">
+            <td class="${cell} font-medium">${p.title||'—'}</td>
+            <td class="${cell}">${p.host||'—'}</td>
+            <td class="${cell}">${managers}</td>
+            <td class="${cell}">${fmtMoney(totalBudget)}</td>
+            <td class="${cell} text-amber-600">${fmtMoney(totalSpent)}</td>
+            <td class="${cell} ${balance>=0?'text-emerald-600':'text-rose-600'} font-semibold">${fmtMoney(balance)}</td>
+            <td class="${cell}">${(p.progress||0).toFixed(1)}% ${status}</td>
+          </tr>`;
+      }).join('');
+      return `
+        <table class="min-w-full divide-y divide-slate-200">
+          <thead class="bg-slate-50">
+            <tr>
+              <th class="${header}">計畫題目</th>
+              <th class="${header}">計畫主持人</th>
+              <th class="${header}">專案管理人</th>
+              <th class="${header}">總預算</th>
+              <th class="${header}">總花費</th>
+              <th class="${header}">餘額</th>
+              <th class="${header}">進度/狀態</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-slate-200">${rows}</tbody>
+        </table>`;
+    }
+
+    /***********************
+     *  專案管理
+     ************************/
+    function renderProjects(){
+      const manOpts = STATE.managers.map(m=>`<option value="${m.name||m.id}">${m.name||m.id}</option>`).join('');
+      const table = renderProjectListTable();
+      const html = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- 新增 -->
+          <div class="bg-white p-6 rounded-xl shadow">
+            <h2 class="text-xl font-bold mb-4 border-b pb-2 text-indigo-600">新增專案計畫</h2>
+            <form id="form-add-project" class="space-y-3">
+              <input id="p-id" class="w-full p-2 border rounded-lg" placeholder="計畫編號 (Project ID)" required />
+              <input id="p-title" class="w-full p-2 border rounded-lg" placeholder="計畫題目 (Title)" required />
+              <input id="p-host" class="w-full p-2 border rounded-lg" placeholder="計畫主持人 (Host)" required />
+              <div>
+                <label class="block text-sm text-slate-700 mb-1">專案管理人（可多選）</label>
+                <select id="p-managers" class="w-full p-2 border rounded-lg h-32" multiple required>
+                  ${manOpts}
+                </select>
+                <p class="text-xs text-slate-500 mt-1">按住 Ctrl/Cmd 可多選。</p>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-sm text-slate-700 mb-1">人事費</label>
+                  <input id="p-bp" type="number" min="0" value="0" class="w-full p-2 border rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-sm text-slate-700 mb-1">業務費</label>
+                  <input id="p-bo" type="number" min="0" value="0" class="w-full p-2 border rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-sm text-slate-700 mb-1">設備費</label>
+                  <input id="p-be" type="number" min="0" value="0" class="w-full p-2 border rounded-lg" />
+                </div>
+              </div>
+              <button class="w-full bg-indigo-600 text-white p-3 rounded-lg font-semibold hover:bg-indigo-700">新增計畫</button>
+            </form>
+          </div>
+          <!-- 列表 -->
+          <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow">
+            <h2 class="text-xl font-bold mb-4 border-b pb-2 text-slate-800">現有專案列表</h2>
+            <div id="project-table" class="overflow-x-auto">${table}</div>
+          </div>
+        </div>
+      `;
+      qs('#projects-view').innerHTML = html;
+      qs('#form-add-project').addEventListener('submit', onAddProject);
+    }
+
+    function renderProjectListTable(){
+      if(STATE.projects.length===0) return `<p class="text-slate-500 text-center py-10">請在左側表單新增第一個專案。</p>`;
+      const header="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase";
+      const cell="px-4 py-2 text-sm whitespace-nowrap";
+      const rows = STATE.projects.map(p=>{
+        const total = (p.budget_personnel||0)+(p.budget_operating||0)+(p.budget_equipment||0);
+        const status = (p.progress||0)>=100 ? '已結案':'執行中';
+        const badgeClass = (p.progress||0)>=100 ? 'status-completed' : 'bg-blue-100 text-blue-800';
+        const managers = Array.isArray(p.managers)?p.managers.join(', '):(p.manager||'—');
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="${cell} font-medium">${p.id||'—'}</td>
+            <td class="${cell}">${p.title||'—'}</td>
+            <td class="${cell}">${p.host||'—'} / ${managers}</td>
+            <td class="${cell} text-right">${fmtMoney(total)}</td>
+            <td class="${cell}"><span class="badge ${badgeClass}">${status}</span></td>
+            <td class="${cell}">
+              <button class="text-rose-600 hover:text-rose-800 text-xs font-semibold" onclick="deleteProject('${p.id}')">刪除</button>
+            </td>
+          </tr>`;
+      }).join('');
+      return `
+        <table class="min-w-full divide-y divide-slate-200">
+          <thead class="bg-slate-50">
+            <tr>
+              <th class="${header}">計畫編號</th>
+              <th class="${header}">計畫題目</th>
+              <th class="${header}">主持人 / 管理人</th>
+              <th class="${header}">總預算</th>
+              <th class="${header}">狀態</th>
+              <th class="${header}">操作</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-slate-200">${rows}</tbody>
+        </table>`;
+    }
+
+    async function onAddProject(e){
+      e.preventDefault();
+      const id = qs('#p-id').value.trim();
+      const title = qs('#p-title').value.trim();
+      const host = qs('#p-host').value.trim();
+      const managers = Array.from(qs('#p-managers').selectedOptions).map(o=>o.value);
+      const bp = +qs('#p-bp').value||0, bo = +qs('#p-bo').value||0, be = +qs('#p-be').value||0;
+      if(!id || !title || !host || managers.length===0) {
+        await dialog('錯誤','請完整填寫表單（含至少一位管理人）');
+        return;
+      }
+      try{
+        const res = await gasPost('addProject', { id, title, host, managers, budget_personnel:bp, budget_operating:bo, budget_equipment:be });
+        if(res.success){
+          await dialog('成功', `專案「${title}」已新增。`);
+          await loadAll();
+          renderProjects();
+        }else{
+          await dialog('錯誤', res.message || '新增失敗');
+        }
+      }catch(err){
+        console.error(err);
+        await dialog('錯誤','連線或伺服器錯誤');
+      }
+    }
+
+    async function deleteProject(id){
+      const ok = await dialog('確認刪除', `確定刪除專案「${id}」嗎？`, true);
+      if(!ok) return;
+      try{
+        const res = await gasPost('deleteProject', { id });
+        if(res.success){
+          await dialog('成功','已刪除專案');
+          await loadAll();
+          renderProjects();
+        }else{
+          await dialog('錯誤', res.message||'刪除失敗');
+        }
+      }catch(e){
+        console.error(e);
+        await dialog('錯誤','連線或伺服器錯誤');
+      }
+    }
+    window.deleteProject = deleteProject;
+
+    /***********************
+     *  人員管理
+     ************************/
+    function renderManagers(){
+      const list = STATE.managers.length===0
+        ? `<p class="text-slate-500">目前沒有管理人</p>`
+        : `<ul class="space-y-2">${STATE.managers.map(m=>`
+            <li class="flex justify-between items-center p-3 border rounded-lg bg-slate-50">
+              <span class="font-medium text-slate-800">${m.name||m.id}</span>
+              <button class="text-rose-600 hover:text-rose-800 text-sm font-semibold" onclick="deleteManager('${m.name||m.id}')">刪除</button>
+            </li>`).join('')}</ul>`;
+      const html = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white p-6 rounded-xl shadow">
+            <h2 class="text-xl font-bold mb-4 border-b pb-2 text-indigo-600">新增專案管理人</h2>
+            <form id="form-add-manager" class="space-y-3">
+              <input id="m-name" class="w-full p-2 border rounded-lg" placeholder="輸入管理人姓名" required />
+              <button class="w-full bg-emerald-600 text-white p-3 rounded-lg font-semibold hover:bg-emerald-700">新增管理人</button>
+            </form>
+          </div>
+          <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow">
+            <h2 class="text-xl font-bold mb-4 border-b pb-2 text-slate-800">現有專案管理人 (${STATE.managers.length} 位)</h2>
+            <div class="max-h-[480px] overflow-y-auto pr-2 scroll-thin">${list}</div>
+          </div>
+        </div>
+      `;
+      qs('#managers-view').innerHTML = html;
+      qs('#form-add-manager').addEventListener('submit', onAddManager);
+    }
+
+    async function onAddManager(e){
+      e.preventDefault();
+      const name = qs('#m-name').value.trim();
+      if(!name) return;
+      try{
+        const res = await gasPost('addManager', { name });
+        if(res.success){
+          await dialog('成功', `管理人「${name}」已新增`);
+          await loadAll();
+          renderManagers();
+        }else{
+          await dialog('錯誤', res.message||'新增失敗');
+        }
+      }catch(err){
+        console.error(err);
+        await dialog('錯誤','連線或伺服器錯誤');
+      }
+    }
+
+    async function deleteManager(name){
+      const ok = await dialog('確認刪除', `確定刪除管理人「${name}」嗎？`, true);
+      if(!ok) return;
+      try{
+        const res = await gasPost('deleteManager', { name });
+        if(res.success){
+          await dialog('成功','已刪除管理人');
+          await loadAll();
+          renderManagers();
+        }else{
+          await dialog('錯誤', res.message||'刪除失敗');
+        }
+      }catch(e){
+        console.error(e);
+        await dialog('錯誤','連線或伺服器錯誤');
+      }
+    }
+    window.deleteManager = deleteManager;
+
+    /***********************
+     *  行事曆（簡易月曆 + 新增事件）
+     ************************/
+    function renderCalendar(){
+      const today = new Date();
+      const year = today.getFullYear(), month = today.getMonth(); // 0-based
+      const monthName = new Date(year, month).toLocaleString('zh-TW', { month:'long' });
+
+      function monthGrid(y, m){
+        const first = new Date(y, m, 1).getDay();
+        const days = new Date(y, m+1, 0).getDate();
+        let cells = '';
+        for(let i=0;i<first;i++) cells += `<div class="h-24 border"></div>`;
+        for(let d=1; d<=days; d++){
+          const dateStr = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+          const items = STATE.events.filter(e=>e.date===dateStr)
+            .map(e=>`<div class="text-xs truncate bg-indigo-100 text-indigo-800 px-1 rounded" title="${e.task}">${e.task}</div>`).join('');
+          cells += `
+            <div class="h-24 p-2 border hover:bg-indigo-50 cursor-pointer">
+              <p class="text-sm font-semibold">${d}</p>
+              <div class="space-y-0.5 mt-1">${items}</div>
+            </div>`;
+        }
+        return cells;
+      }
+
+      const projectOpts = STATE.projects.map(p=>`<option value="${p.id}">${p.title}</option>`).join('');
+      const managerOpts = STATE.managers.map(m=>`<option value="${m.name||m.id}">${m.name||m.id}</option>`).join('');
+      const html = `
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          <div class="lg:col-span-3 bg-white p-6 rounded-xl shadow">
+            <h3 class="text-2xl font-bold text-center text-slate-800 mb-4">${year} 年 ${monthName}</h3>
+            <div class="grid grid-cols-7 text-center font-medium text-sm mb-2 text-slate-600">
+              <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+            </div>
+            <div class="grid grid-cols-7 border-t border-l">${monthGrid(year, month)}</div>
+          </div>
+          <div class="bg-white p-6 rounded-xl shadow">
+            <h3 class="text-xl font-bold mb-4 border-b pb-2 text-indigo-600">新增排程事項</h3>
+            <form id="form-add-event" class="space-y-3">
+              <select id="ev-project" class="w-full p-2 border rounded-lg" required>
+                <option value="" disabled selected>指派給專案...</option>
+                ${projectOpts}
+              </select>
+              <input id="ev-date" type="date" class="w-full p-2 border rounded-lg" required />
+              <input id="ev-task" class="w-full p-2 border rounded-lg" placeholder="事項描述或計畫名稱" required />
+              <select id="ev-manager" class="w-full p-2 border rounded-lg">
+                <option value="">指派給管理人（選填）</option>
+                ${managerOpts}
+              </select>
+              <button class="w-full bg-indigo-600 text-white p-3 rounded-lg font-semibold hover:bg-indigo-700">新增事項</button>
+            </form>
+          </div>
+        </div>
+      `;
+      qs('#calendar-view').innerHTML = html;
+      qs('#form-add-event').addEventListener('submit', onAddEvent);
+    }
+
+    async function onAddEvent(e){
+      e.preventDefault();
+      const projectId = qs('#ev-project').value;
+      const date = qs('#ev-date').value;
+      const task = qs('#ev-task').value.trim();
+      const manager = qs('#ev-manager').value || '';
+      if(!projectId || !date || !task){ await dialog('錯誤','請完整填寫表單'); return; }
+      try{
+        const res = await gasPost('addEvent', { projectId, date, task, manager });
+        if(res.success){
+          await dialog('成功','已新增排程事項');
+          await loadAll();
+          renderCalendar();
+        }else{
+          await dialog('錯誤', res.message||'新增失敗');
+        }
+      }catch(err){
+        console.error(err);
+        await dialog('錯誤','連線或伺服器錯誤');
+      }
+    }
+
+    /***********************
+     *  AI 分析報告（Pie + Bar + Gemini + 追加分析輸入）
+     ************************/
+    let pieChart, barChart;
+    function renderAI(){
+      const html = `
+        <div class="bg-white p-6 rounded-xl shadow">
+          <h2 class="text-xl font-bold mb-4 border-b pb-2 text-indigo-600">AI 專案活動分析報告</h2>
+          <p class="text-slate-600 mb-4">本頁整合 Google Sheet 的專案資料，並由 Gemini 生成摘要與建議。</p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <div class="p-4 border rounded-lg">
+              <h3 class="font-bold text-center mb-2">費用占比</h3>
+              <canvas id="chart-pie" height="240"></canvas>
+            </div>
+            <div class="p-4 border rounded-lg">
+              <h3 class="font-bold text-center mb-2">專案進度 Top 5</h3>
+              <canvas id="chart-bar" height="240"></canvas>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3 mb-3">
+            <button id="btn-ai" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700">生成 AI 摘要</button>
+            <span id="ai-loading" class="hidden text-indigo-600 flex items-center">
+              <svg class="animate-spin -ml-1 mr-2 h-5 w-5" viewBox="0 0 24 24" fill="none">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.4 0 0 5.4 0 12h4z"/>
+              </svg>處理中...
+            </span>
+          </div>
+
+          <div id="ai-out" class="p-4 border rounded-lg bg-slate-50 min-h-[140px]">
+            <p class="text-slate-500">點擊「生成 AI 摘要」取得最新分析。</p>
+          </div>
+
+          <div class="mt-6 border-t pt-4">
+            <h3 class="font-semibold mb-2">AI 自動回饋建議區</h3>
+            <div class="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-3">
+              <textarea id="ai-suggest" rows="3" class="w-full p-3 border rounded-lg" placeholder="輸入觀察、問題或要補充的背景，AI 會依此追加分析..."></textarea>
+              <button id="btn-ai-append" class="self-start bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700">追加分析</button>
+            </div>
+          </div>
+        </div>
+      `;
+      qs('#ai-view').innerHTML = html;
+
+      // 畫圖
+      drawAICharts();
+
+      // 綁定 AI
+      qs('#btn-ai').onclick = () => doGeminiSummary(false);
+      qs('#btn-ai-append').onclick = () => doGeminiSummary(true);
+    }
+
+    function drawAICharts(){
+      const ctxPie = qs('#chart-pie').getContext('2d');
+      const ctxBar = qs('#chart-bar').getContext('2d');
+
+      const t = STATE.totals;
+      const labelsPie = ['人事費','業務費','設備費'];
+      const valuesPie = [t.personnel.spent||0, t.operating.spent||0, t.equipment.spent||0];
+
+      if(pieChart) pieChart.destroy();
+      pieChart = new Chart(ctxPie, {
+        type:'pie',
+        data:{ labels:labelsPie, datasets:[{ data:valuesPie, backgroundColor:['#60a5fa','#34d399','#fbbf24'] }]},
+        options:{ responsive:true }
+      });
+
+      const top5 = [...STATE.projects].sort((a,b)=> (b.progress||0)-(a.progress||0)).slice(0,5);
+      if(barChart) barChart.destroy();
+      barChart = new Chart(ctxBar, {
+        type:'bar',
+        data:{
+          labels: top5.map(p=>p.title),
+          datasets:[{ label:'進度 %', data: top5.map(p=>+(p.progress||0).toFixed(1)), backgroundColor:'#818cf8' }]
+        },
+        options:{
+          indexAxis:'y',
+          scales:{ x:{beginAtZero:true, max:100} }
+        }
+      });
+    }
+
+    async function doGeminiSummary(isAppend){
+      const out = qs('#ai-out');
+      const loading = qs('#ai-loading');
+      loading.classList.remove('hidden');
+
+      const t = STATE.totals;
+      const projects = STATE.projects.map(p=>{
+        const totalBudget = (p.budget_personnel||0)+(p.budget_operating||0)+(p.budget_equipment||0);
+        const totalSpent = (p.spent_personnel||0)+(p.spent_operating||0)+(p.spent_equipment||0);
+        return `${p.title}｜主持人:${p.host}｜管理人:${Array.isArray(p.managers)?p.managers.join(', '):'-'}｜預算 ${totalBudget}｜已支出 ${totalSpent}｜進度 ${(p.progress||0).toFixed(1)}%`;
+      }).join('\n');
+
+      const basePrompt = `
+你是一位大型醫學中心的專案分析顧問。根據以下資料用繁體中文輸出條列清晰、口吻專業親切的摘要，分成：
+1) 總體經費分布與支出重點
+2) 進度最高與最低的專案差異（指出原因）
+3) 風險與下一階段建議（可操作）
+總覽：人事費(${t.personnel.spent}/${t.personnel.budget})、業務費(${t.operating.spent}/${t.operating.budget})、設備費(${t.equipment.spent}/${t.equipment.budget})、總預算 ${t.totalBudget}、總支出 ${t.totalSpent}、平均進度 ${(t.avgProgress||0).toFixed(1)}%
+專案清單：
+${projects}`;
+
+      const extra = qs('#ai-suggest').value.trim();
+      const finalPrompt = isAppend && extra ? `${basePrompt}\n\n補充條件：${extra}\n請將此補充納入分析，必要時給出更具體的行動建議。` : basePrompt;
+
+      try{
+        if(!GEMINI_API_KEY){ out.innerHTML = `<p class="text-rose-600">未設定 GEMINI_API_KEY，無法呼叫 AI。</p>`; return; }
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+        const resp = await fetch(url, {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ contents:[{ parts:[{ text: finalPrompt }]}] })
+        });
+        const json = await resp.json();
+        const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || 'AI 目前無法生成摘要。';
+        out.innerHTML = `<div class="prose max-w-none">${text.replace(/\n/g,'<br>')}</div>`;
+      }catch(e){
+        console.error(e);
+        out.innerHTML = `<p class="text-rose-600">AI 呼叫失敗。</p>`;
+      }finally{
+        loading.classList.add('hidden');
+      }
+    }
+
+    /***********************
+     *  Exchange（簡易留言板：前端展示占位）
+     ************************/
+    function renderExchange(){
+      qs('#exchange-view').innerHTML = `
+        <div class="bg-white p-6 rounded-xl shadow text-slate-600">
+          <p>（占位）此區可改為與 Slack / Email / Sheet 留言同步的交流牆。</p>
+        </div>
+      `;
+    }
+
+    /***********************
+     *  初始化
+     ************************/
+    document.addEventListener('DOMContentLoaded', async ()=>{
+      await loadAll();
+      renderDashboard();
+    });
+  </script>
+</body>
+</html>
 
